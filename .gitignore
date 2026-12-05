@@ -1,0 +1,40 @@
+# Настройки редакторов и IDE
+.obsidian/
+.vscode/
+.idea/
+
+# Артефакты нагрузочного тестирования
+results/
+artifacts/
+reports/
+output/
+*.jtl
+*.log
+*.csv.gz
+heapdump*.hprof
+*.hprof
+thread-dump*.txt
+*.tsr
+*.jfr
+
+# Локальные конфигурации и секреты
+*.env
+.env
+secrets.*
+credentials.*
+*.properties.local
+
+# Кэш и временные файлы
+*.tmp
+*.bak
+*~
+Thumbs.db
+.DS_Store
+
+# Зависимости и артефакты сборки
+node_modules/
+__pycache__/
+*.class
+*.jar
+target/
+build/
