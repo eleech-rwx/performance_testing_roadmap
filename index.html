@@ -31,13 +31,29 @@
     left: 0;
     right: 0;
     bottom: 0;
+    --markmap-text-color: #f5f5f7;
   }
   .markmap > svg {
     width: 100%;
     height: 100%;
   }
-  .markmap {
-    --markmap-text-color: #f5f5f7 !important;
+  #message {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #e8e8ee;
+  }
+  #message code {
+    background: #26262d;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
   }
 </style>
 </head>
@@ -51,71 +67,40 @@
   <script type="text/template" id="mm-source"></script>
 </div>
 
+<div id="message"></div>
+
 <script>
-  // ручной режим: не рендерить, пока не подгрузили содержимое roadmap.md
+  // ручной режим: рендерим сами, после загрузки содержимого roadmap.md
   window.markmap = { autoLoader: { manual: true } };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@latest"></script>
 <script>
 (async () => {
-  const res = await fetch('roadmap.md');
-  const md = await res.text();
-  document.getElementById('mm-source').textContent = md;
-  window.markmap.autoLoader.renderAll();
-  
-  // Add click handlers for markdown links after rendering
-  window.addEventListener('load', function() {
-    // Wait a bit for the markmap to render
-    setTimeout(function() {
-      const svgElements = document.querySelectorAll('.markmap .node text');
-      svgElements.forEach(element => {
-        // Check if the element has a link (we'll need to parse the markdown)
-        // For now, we'll add click handlers to all nodes and handle navigation logic
-        element.addEventListener('click', function(e) {
-          // Prevent default behavior
-          e.preventDefault();
-          e.stopPropagation();
-          
-          // Get the text content of clicked node
-          const text = this.textContent.trim();
-          
-          // Simple routing based on section names
-          switch(text) {
-            case 'Роадмап: Нагрузочное тестирование (НТ)':
-              window.location.href = 'placeholder-link-1';
-              break;
-            case '1. Основы НТ':
-              window.location.href = 'placeholder-link-1';
-              break;
-            case '2. Сети и API':
-              window.location.href = 'placeholder-link-2';
-              break;
-            case '3. Jmeter':
-              window.location.href = 'placeholder-link-3';
-              break;
-            case '4. GIT':
-              window.location.href = 'placeholder-link-4';
-              break;
-            case '5. Java':
-              window.location.href = 'placeholder-link-5';
-              break;
-            case '6. Среда, Инфраструктура':
-              window.location.href = 'placeholder-link-6';
-              break;
-            case '7. Базы данных':
-              window.location.href = 'placeholder-link-7';
-              break;
-            case '8. Мониторинг и логирование':
-              window.location.href = 'placeholder-link-8';
-              break;
-            default:
-              // If no match, do nothing or handle as needed
-              return;
-          }
-        });
-      });
-    }, 1000);
-  });
+  const message = document.getElementById('message');
+
+  const showError = (text) => {
+    message.innerHTML = text;
+    message.style.display = 'block';
+  };
+
+  try {
+    const res = await fetch('roadmap.md');
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' при загрузке roadmap.md');
+
+    const md = await res.text();
+    document.getElementById('mm-source').textContent = md;
+    window.markmap.autoLoader.renderAll();
+  } catch (err) {
+    // file:// блокирует fetch из-за CORS — подскажем, как запустить локальный сервер
+    const isLocalFile = location.protocol === 'file:';
+    showError(isLocalFile
+      ? 'Файл <code>roadmap.md</code> не удалось загрузить: браузер блокирует запросы при открытии через <code>file://</code>.<br><br>' +
+        'Запустите локальный сервер в папке проекта и откройте страницу по http:<br><br>' +
+        '<code>python -m http.server 8000</code><br>' +
+        'затем <code>http://localhost:8000/index.html</code>'
+      : 'Не удалось загрузить <code>roadmap.md</code>: ' + err.message);
+    console.error(err);
+  }
 })();
 </script>
 </body>
